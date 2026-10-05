@@ -2,26 +2,79 @@
 # Reference: docs/configuration.md and docs/views.md in the sofka repo.
 # `:reload` in the TUI re-reads this file live; `:config` shows sources/warnings.
 
-# KIND column (canary vs stable), overlaid onto the built-in views: new
-# columns always land just before AGE, and the computed columns (READY n/m,
-# RESTARTS, rich STATUS) are kept intact.
-#
-# Why not leftmost: putting a column first requires `replace = true`, which
-# rebuilds the entire column list from JSON Pointers — and READY (n/m) and
-# RESTARTS (sum across containers) are computed by sofka and can't be
-# expressed as pointers. Leftmost KIND and computed columns are mutually
-# exclusive in sofka v0.21; changing that needs an upstream patch.
+# KIND column (canary vs stable), pinned first via `replace = true`. Builtin
+# references (`builtin = "…"`) reuse sofka's computed columns — READY n/m and
+# RESTARTS sums — and `metric = "cpu"/"memory"` restores the CPU/MEM columns
+# that replace mode drops. Colors: values listed in `colors` get their own
+# foreground (skin swatch name or #rrggbb); unlisted values like "stable"
+# keep the row's color.
 [views."v1/pods"]
+replace = true
 
 [[views."v1/pods".columns]]
 name = "KIND"
 path = "/metadata/labels/kind"
+colors = { canary = "yellow" }
+
+[[views."v1/pods".columns]]
+name = "NAME"
+builtin = "NAME"
+
+[[views."v1/pods".columns]]
+name = "READY"
+builtin = "READY"
+
+[[views."v1/pods".columns]]
+name = "STATUS"
+builtin = "STATUS"
+
+[[views."v1/pods".columns]]
+name = "RESTARTS"
+builtin = "RESTARTS"
+
+[[views."v1/pods".columns]]
+name = "CPU"
+metric = "cpu"
+
+[[views."v1/pods".columns]]
+name = "MEM"
+metric = "memory"
+
+[[views."v1/pods".columns]]
+name = "AGE"
+builtin = "AGE"
 
 [views."apps/v1/deployments"]
+replace = true
 
 [[views."apps/v1/deployments".columns]]
 name = "KIND"
 path = "/metadata/labels/kind"
+colors = { canary = "yellow" }
+
+[[views."apps/v1/deployments".columns]]
+name = "NAME"
+builtin = "NAME"
+
+[[views."apps/v1/deployments".columns]]
+name = "READY"
+builtin = "READY"
+
+[[views."apps/v1/deployments".columns]]
+name = "STATUS"
+builtin = "STATUS"
+
+[[views."apps/v1/deployments".columns]]
+name = "UP-TO-DATE"
+builtin = "UP-TO-DATE"
+
+[[views."apps/v1/deployments".columns]]
+name = "AVAILABLE"
+builtin = "AVAILABLE"
+
+[[views."apps/v1/deployments".columns]]
+name = "AGE"
+builtin = "AGE"
 
 # If the value lives somewhere else, adjust the JSON Pointer, e.g.:
 #   annotation:            /metadata/annotations/kind
@@ -44,8 +97,6 @@ history_forward = "ctrl-right"
 #   / -l kind=canary    server-side label selector — only canary pods
 #   / -l kind!=canary   everything except canaries
 #   / kind=canary       local filter on the KIND column's value
-#
-# Note: coloring rows by kind is not configurable today — sofka tints whole
-# rows from the STATUS column's value via a fixed status→color mapping
-# (src/theme.rs `row_color`), and unknown values like "canary" fall back to
-# the default blue. An upstream change is required for that.
+
+[logs]
+format_command = ["cor", "--color", "always"]

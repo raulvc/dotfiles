@@ -29,12 +29,13 @@ lsp add typescript \
   --root-markers package.json --root-markers tsconfig.json --root-markers jsconfig.json
 
 lsp add java \
-  --command "$HOME/.local/share/nvim/mason/packages/jdtls/bin/jdtls" \
+  --command "$HOME/.local/share/nvim/mason/bin/jdtls" \
   --filetypes java \
   --root-markers pom.xml --root-markers build.gradle --root-markers build.gradle.kts --root-markers settings.gradle --root-markers settings.gradle.kts
 
 lsp add kotlin \
-  --command "$HOME/.local/share/nvim/mason/packages/kotlin-lsp/kotlin-lsp.sh" \
+  --command "$HOME/.local/share/nvim/mason/bin/intellij-server" \
+  --args "--stdio" \
   --filetypes kt --filetypes kts \
   --root-markers build.gradle.kts --root-markers settings.gradle.kts --root-markers build.gradle --root-markers settings.gradle
 
