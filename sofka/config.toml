@@ -2,6 +2,10 @@
 # Reference: docs/configuration.md and docs/views.md in the sofka repo.
 # `:reload` in the TUI re-reads this file live; `:config` shows sources/warnings.
 
+# Fork releases are prereleases and the check queries upstream's releases —
+# both make the "newer version" nag meaningless here.
+update_check = false
+
 # KIND column (canary vs stable), pinned first via `replace = true`. Builtin
 # references (`builtin = "…"`) reuse sofka's computed columns — READY n/m and
 # RESTARTS sums — and `metric = "cpu"/"memory"` restores the CPU/MEM columns

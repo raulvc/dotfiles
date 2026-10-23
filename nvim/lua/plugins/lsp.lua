@@ -692,11 +692,89 @@ return {
         },
       })
 
+      -- jdt.ls applies `settings` asynchronously (didChangeConfiguration), which
+      -- races the project import: VMs register only after JRE container
+      -- resolution and it NPEs, leaving a half-imported workspace. VS Code
+      -- sends settings inside initializationOptions, which jdt.ls applies
+      -- synchronously before importing, so we mirror them there.
+      local jdtls_settings = {
+        java = {
+          configuration = {
+            runtimes = {
+              { name = "JavaSE-8", path = "/usr/lib/jvm/java-8-openjdk" },
+              { name = "JavaSE-11", path = "/usr/lib/jvm/java-11-openjdk" },
+              { name = "JavaSE-17", path = "/usr/lib/jvm/java-17-openjdk" },
+              { name = "JavaSE-21", path = "/usr/lib/jvm/java-21-openjdk", default = true },
+            },
+          },
+          format = {
+            enabled = false,
+            onType = { enabled = false },
+          },
+          signatureHelp = { enabled = true },
+          contentProvider = { preferred = "fernflower" },
+          completion = {
+            favoriteStaticMembers = {
+              "org.junit.Assert.*",
+              "org.junit.jupiter.api.Assertions.*",
+              "org.mockito.Mockito.*",
+              "lombok.Builder",
+              "lombok.Data",
+              "lombok.Getter",
+              "lombok.Setter",
+            },
+          },
+          sources = {
+            organizeImports = {
+              starThreshold = 9999,
+              staticStarThreshold = 9999,
+            },
+          },
+          saveActions = {
+            organizeImports = false,
+          },
+          autobuild = { enabled = false },
+          cleanup = {
+            actionsOnSave = {},
+          },
+          codeGeneration = {
+            toString = {
+              template = "${object.className}{${member.name()}=${member.value}, ${otherMembers}}",
+            },
+          },
+          edit = {
+            validateAllOpenBuffersOnChanges = false,
+          },
+          references = {
+            includeDecompiledSources = true,
+          },
+          implementationsCodeLens = { enabled = false },
+          referencesCodeLens = { enabled = false },
+          inlayHints = {
+            parameterNames = { enabled = "none" },
+          },
+          import = {
+            exclusions = {
+              "**/node_modules/**",
+              "**/.metadata/**",
+              "**/archetype-resources/**",
+              "**/META-INF/maven/**",
+              -- Kotlin modules: m2e can't compile them, so the workspace project
+              -- exports no classes and dependents see unresolved imports. Keep
+              -- them out of the import and resolve from the mvn-installed jar.
+              "**/cart-benefits",
+            },
+          },
+        },
+      }
+
       vim.lsp.config("jdtls", {
         capabilities = capabilities,
         filetypes = { "java" },
         cmd = {
           "jdtls",
+          -- jdtls 1.62+ bundles require Java 25+ (system default is 21)
+          "--java-executable=/usr/lib/jvm/java-27-openjdk/bin/java",
           "--jvm-arg=-javaagent:" .. vim.fn.expand "~/.local/share/java/lombok.jar",
           "--jvm-arg=-Xmx1g",
           "--jvm-arg=-XX:+UseG1GC",
@@ -719,65 +797,9 @@ return {
             overrideMethodsPromptSupport = true,
             resolveAdditionalTextEditsSupport = true,
           },
+          settings = jdtls_settings,
         },
-        settings = {
-          java = {
-            format = {
-              enabled = false,
-              onType = { enabled = false },
-            },
-            signatureHelp = { enabled = true },
-            contentProvider = { preferred = "fernflower" },
-            completion = {
-              favoriteStaticMembers = {
-                "org.junit.Assert.*",
-                "org.junit.jupiter.api.Assertions.*",
-                "org.mockito.Mockito.*",
-                "lombok.Builder",
-                "lombok.Data",
-                "lombok.Getter",
-                "lombok.Setter",
-              },
-            },
-            sources = {
-              organizeImports = {
-                starThreshold = 9999,
-                staticStarThreshold = 9999,
-              },
-            },
-            saveActions = {
-              organizeImports = false,
-            },
-            autobuild = { enabled = false },
-            cleanup = {
-              actionsOnSave = {},
-            },
-            codeGeneration = {
-              toString = {
-                template = "${object.className}{${member.name()}=${member.value}, ${otherMembers}}",
-              },
-            },
-            edit = {
-              validateAllOpenBuffersOnChanges = false,
-            },
-            references = {
-              includeDecompiledSources = true,
-            },
-            implementationsCodeLens = { enabled = false },
-            referencesCodeLens = { enabled = false },
-            inlayHints = {
-              parameterNames = { enabled = "none" },
-            },
-            import = {
-              exclusions = {
-                "**/node_modules/**",
-                "**/.metadata/**",
-                "**/archetype-resources/**",
-                "**/META-INF/maven/**",
-              },
-            },
-          },
-        },
+        settings = jdtls_settings,
       })
 
       -- Disable LSP formatting and save actions for filetypes where conform is the sole formatter

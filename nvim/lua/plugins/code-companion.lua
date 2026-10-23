@@ -141,7 +141,11 @@ return {
             },
 
             genplat = function()
-              return require("codecompanion.adapters").extend("openai", {
+              -- NOTE: the `openai` adapter now targets the OpenAI Responses API
+              -- (body uses `input`, not `messages`), which LiteLLM chat
+              -- completions endpoints reject. `openai_legacy` keeps the
+              -- chat/completions format.
+              return require("codecompanion.adapters").extend("openai_legacy", {
                 env = {
                   api_key = "REQUESTER_TOKEN",
                   url = "GENPLAT_URL",
