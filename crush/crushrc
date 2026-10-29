@@ -73,13 +73,13 @@ for skill in \
   benchmark crush-config crush-hooks databricks-context-discovery \
   ifood-backend-libraries ifood-slides brainstorming bruce calendar-bot \
   context-sharing create-ifood-pago-presentation create-ifood-presentation \
-  dab-migration dab-test-assistant data-quality-rules-creator \
+  dab-test-assistant data-quality-rules-creator \
   databricks-cost-optimization databricks-query databricks-query-tagging \
   dbt-table-documentation directus dqx-rule-assistant \
   exploration-cluster-creator genplat gitlab gloria-eventos-corporativos \
   ifds ifood-bench ifood-brand-style irc-mtdt jira k8s-debug k8s-deploy \
-  ketchup mensageria-budget ml-maturity-assessor datachef-dab-migration \
-  yaml-medallion-to-dlt-migration ml-maturity-assessment \
+  ketchup mensageria-budget datachef-dab-migration \
+  datachef-to-dlt ml-maturity-assessment \
   playwright-calendar-detail post-mortem prato-feito prisma raio-x \
   regulatory-documentation remove-background script-data-lineage-csv \
   sentry skill-creator sonar-setup start-debug-chrome tech-economics tests \
@@ -95,3 +95,19 @@ hook add PreToolUse \
   --matcher '^bash$' \
   --command "$HOME/.config/crush/hooks/rtk-rewrite.sh" \
   --timeout 10
+
+hook add PostToolUse \
+  --name gofmt-on-save \
+  --matcher '^(edit|write|multiedit|lsp_replace_symbol|lsp_rename)$' \
+  --command "$HOME/.config/crush/hooks/gofmt-on-save.sh" \
+  --timeout 10
+
+hook add TurnEnd \
+  --name notify-turn-end \
+  --command "$HOME/.config/crush/hooks/notify.sh" \
+  --timeout 5
+
+hook add StopFailure \
+  --name notify-stop-failure \
+  --command "$HOME/.config/crush/hooks/notify.sh" \
+  --timeout 5
