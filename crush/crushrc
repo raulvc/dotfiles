@@ -1,6 +1,7 @@
 # Crush bash config. Secrets come from the environment, never this file;
 # MCP headers resolve to dropped headers when the variable is unset.
-# providers + tools tuning stay in crush.json (no crushrc equivalent in 0.93.x).
+# providers + tools tuning stay in crush.json (providers are kept out of
+# the dotfiles repo; tools tuning has no crushrc builtin yet).
 
 mcp add context7 \
   --type http \
@@ -62,8 +63,16 @@ permissions allow \
   mcp_lightpanda_save mcp_lightpanda_session_new mcp_lightpanda_session_list \
   mcp_lightpanda_session_close
 
+permissions safe \
+  "go build" "go test" "go vet" "gofmt" "golangci-lint run"
+
 option debug false
 option auto-lsp false
+option metrics false
+option attribution-trailer-style none
+option attribution-generated-with false
+option prompt coder ~/.config/crush/prompts/coder.md.tpl
+option prompt task ~/.config/crush/prompts/task.md.tpl
 option ui diff split
 option ui compact false
 option ui scrollbar always

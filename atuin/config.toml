@@ -86,3 +86,13 @@ show_help = false
 # ]
 
 smart_sort = true
+
+show_preview = true
+enter_accept = false
+search_mode = "fulltext"
+
+[ui]
+columns = ["time", { type = "directory", width = 22 }, "command"]
+
+[stats]
+common_subcommands = ["git", "yay", "stern"]

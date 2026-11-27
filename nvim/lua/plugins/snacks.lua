@@ -9,7 +9,14 @@ return {
         dashboard = { enabled = true },
         explorer = { enabled = true },
         indent = { enabled = true },
-        input = { enabled = true },
+        input = {
+            enabled = true,
+            win = {
+                keys = {
+                    i_ctrl_space = { "<c-space>", { "cmp" }, mode = "i", expr = true },
+                },
+            },
+        },
         notifier = {
             enabled = true,
             timeout = 3000,

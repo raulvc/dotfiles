@@ -141,7 +141,7 @@ return {
   -- Disable git-related plugins
   { "gitsigns.nvim", enabled = not is_kitty_scrollback },
   { "git-blame.nvim", enabled = not is_kitty_scrollback },
-  { "diffview.nvim", enabled = not is_kitty_scrollback },
+  { "diffbandit.nvim", enabled = not is_kitty_scrollback },
   { "gitlineage.nvim", enabled = not is_kitty_scrollback },
 
   -- Disable treesitter parsing
@@ -171,6 +171,21 @@ return {
   { "neotest-python", enabled = not is_kitty_scrollback },
   { "neotest-rust", enabled = not is_kitty_scrollback },
   { "neotest-vim-test", enabled = not is_kitty_scrollback },
+
+  -- Disable heavy eager plugins (telescope chain, AI assistant, installers)
+  { "telescope.nvim", enabled = not is_kitty_scrollback },
+  { "telescope-frecency.nvim", enabled = not is_kitty_scrollback },
+  { "telescope-all-recent.nvim", enabled = not is_kitty_scrollback },
+  { "codecompanion.nvim", enabled = not is_kitty_scrollback },
+  { "mason.nvim", enabled = not is_kitty_scrollback },
+  { "mason-lspconfig.nvim", enabled = not is_kitty_scrollback },
+  { "nvim-tree.lua", enabled = not is_kitty_scrollback },
+  { "toggleterm.nvim", enabled = not is_kitty_scrollback },
+  { "trouble.nvim", enabled = not is_kitty_scrollback },
+  { "grug-far.nvim", enabled = not is_kitty_scrollback },
+  { "actions-preview.nvim", enabled = not is_kitty_scrollback },
+  { "inc-rename.nvim", enabled = not is_kitty_scrollback },
+  { "git-conflict.nvim", enabled = not is_kitty_scrollback },
 
   {
     "mikesmithgh/kitty-scrollback.nvim",

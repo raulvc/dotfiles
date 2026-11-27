@@ -90,6 +90,87 @@ function M.on_buf_read(bufnr, file)
   set_for_buffer(bufnr, file)
 end
 
+function M.complete(arg_lead, _, _)
+  arg_lead = arg_lead or ""
+  local dap = require "dap"
+  local session = dap.session()
+  local frame = session and session.current_frame
+  if not frame then
+    return {}
+  end
+
+  local scopes = frame.scopes
+  if not scopes then
+    local done = false
+    session:request("scopes", { frameId = frame.id }, function(_, resp)
+      scopes = resp and resp.scopes or {}
+      done = true
+    end)
+    vim.wait(500, function()
+      return done
+    end)
+  end
+
+  local words, seen, refs = {}, {}, {}
+  local pending = 0
+  local function add(name)
+    if name and not seen[name] then
+      seen[name] = true
+      words[#words + 1] = name
+    end
+  end
+
+  local function collect(resp, parent)
+    for _, v in ipairs((resp or {}).variables or {}) do
+      local name = parent and (parent .. "." .. v.name) or v.name
+      add(name)
+      if not parent and v.variablesReference and v.variablesReference > 0 then
+        refs[#refs + 1] = { ref = v.variablesReference, name = name }
+      end
+    end
+    pending = pending - 1
+  end
+
+  for _, scope in ipairs(scopes or {}) do
+    if not scope.expensive and scope.variablesReference and scope.variablesReference > 0 then
+      if scope.variables then
+        for _, v in ipairs(scope.variables) do
+          add(v.name)
+          if v.variablesReference and v.variablesReference > 0 then
+            refs[#refs + 1] = { ref = v.variablesReference, name = v.name }
+          end
+        end
+      else
+        pending = pending + 1
+        session:request("variables", { variablesReference = scope.variablesReference }, function(_, resp)
+          collect(resp, nil)
+        end)
+      end
+    end
+  end
+  vim.wait(500, function()
+    return pending == 0
+  end)
+
+  for _, r in ipairs(refs) do
+    pending = pending + 1
+    session:request("variables", { variablesReference = r.ref }, function(_, resp)
+      collect(resp, r.name)
+    end)
+  end
+  vim.wait(300, function()
+    return pending == 0
+  end)
+
+  local out = {}
+  for _, w in ipairs(words) do
+    if w:sub(1, #arg_lead) == arg_lead then
+      out[#out + 1] = w
+    end
+  end
+  return out
+end
+
 function M.setup_autocmds()
   vim.api.nvim_create_autocmd("BufReadPost", {
     pattern = "*",

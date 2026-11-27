@@ -149,7 +149,9 @@ local function cleanup_debug_terminal()
 end
 
 local dap_breakpoints = require "configs.dap_breakpoints"
-dap_breakpoints.setup_autocmds()
+if not vim.env.KITTY_SCROLLBACK_NVIM then
+  dap_breakpoints.setup_autocmds()
+end
 
 local function show_breakpoints_telescope()
   local dap = require "dap"
@@ -221,6 +223,14 @@ local function show_breakpoints_telescope()
     :find()
 end
 
+local function get_breakpoint_on_line()
+  local buf = vim.api.nvim_get_current_buf()
+  local line = vim.api.nvim_win_get_cursor(0)[1]
+  return vim.iter(require("dap.breakpoints").get(buf)[buf] or {}):find(function(bp)
+    return bp.line == line
+  end)
+end
+
 return {
 
   {
@@ -259,50 +269,46 @@ return {
         "<leader>dB",
         function()
           local dap = require "dap"
+          local bp = get_breakpoint_on_line()
 
-          local buf = vim.api.nvim_create_buf(false, true)
-          local width = math.floor(vim.o.columns * 0.6)
-          local height = 1
-
-          local row = math.floor((vim.o.lines - height) / 2)
-          local col = math.floor((vim.o.columns - width) / 2)
-
-          local win = vim.api.nvim_open_win(buf, true, {
-            relative = "editor",
-            width = width,
-            height = height,
-            row = row,
-            col = col,
-            style = "minimal",
-            border = "rounded",
-            title = " Breakpoint Condition ",
-            title_pos = "center",
-          })
-
-          vim.bo[buf].buftype = "prompt"
-          vim.bo[buf].filetype = "dap-repl"
-
-          vim.fn.prompt_setprompt(buf, "condition> ")
-
-          vim.keymap.set("i", "<C-CR>", function()
-            local lines = vim.api.nvim_buf_get_lines(buf, 0, -1, false)
-            local condition = lines[1]:gsub("^condition> ", ""):gsub("^%s+", ""):gsub("%s+$", "")
-
-            vim.api.nvim_win_close(win, true)
-
-            if condition ~= "" then
-              dap.set_breakpoint(condition)
-              vim.notify("✓ Conditional breakpoint set: " .. condition, vim.log.levels.INFO)
+          vim.ui.input({
+            prompt = "Breakpoint condition: ",
+            completion = "customlist,v:lua.require'configs.dap_breakpoints'.complete",
+            default = bp and bp.condition or nil,
+          }, function(input)
+            if input == nil then
+              return
+            elseif input == "" then
+              if bp then
+                dap.toggle_breakpoint()
+                vim.notify "Conditional breakpoint removed"
+              end
+            else
+              dap.set_breakpoint(input)
+              vim.notify("Conditional breakpoint set: " .. input, vim.log.levels.INFO)
             end
-          end, { buffer = buf })
-
-          vim.keymap.set({ "n", "i" }, "<Esc>", function()
-            vim.api.nvim_win_close(win, true)
-          end, { buffer = buf })
-
-          vim.cmd "startinsert"
+          end)
         end,
         desc = "[d]ebug conditional [B]reakpoint",
+      },
+      {
+        "<leader>dm",
+        function()
+          local dap = require "dap"
+          local bp = get_breakpoint_on_line()
+
+          vim.ui.input({
+            prompt = "Log point message ({} interpolated): ",
+            completion = "customlist,v:lua.require'configs.dap_breakpoints'.complete",
+            default = bp and bp.logMessage or nil,
+          }, function(input)
+            if input and input ~= "" then
+              dap.set_breakpoint(nil, nil, input)
+              vim.notify("Log point set: " .. input, vim.log.levels.INFO)
+            end
+          end)
+        end,
+        desc = "[d]ebug log point [m]essage",
       },
       {
         "<leader>dc",
